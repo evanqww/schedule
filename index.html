@@ -1,0 +1,73 @@
+<script src="https://telegram.org"></script>
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Расписание</title>
+<script src="https://telegram.org"></script>
+<style>
+:root{--accent:#7c5dfa;--accent-soft:rgba(124,93,250,0.15);--bg:var(--tg-theme-bg-color,#ffffff);--card:var(--tg-theme-secondary-bg-color,#f4f4f8);--text:var(--tg-theme-text-color,#1a1a1a);--hint:var(--tg-theme-hint-color,#888888)}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--text);margin:0;padding:16px;min-height:100vh;box-sizing:border-box;display:flex;flex-direction:column;-webkit-tap-highlight-color:transparent}
+.content{flex:1}
+.header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+h1{font-size:22px;margin:0}
+.palette{display:flex;gap:8px}
+.dot{width:22px;height:22px;border-radius:50%;border:2px solid transparent;cursor:pointer;transition:0.2s}
+.dot.active{border-color:var(--text);transform:scale(1.15)}
+.days{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:14px}
+.day-btn{flex:1;min-width:44px;padding:10px 6px;border:none;border-radius:12px;background:var(--card);color:var(--text);font-weight:600;font-size:14px;cursor:pointer}
+.day-btn.active{background:var(--accent);color:#fff}
+.card{background:var(--card);border-left:4px solid var(--accent);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.num{font-size:12px;font-weight:700;color:var(--accent);background:var(--accent-soft);padding:3px 8px;border-radius:8px}
+.name{font-size:16px;font-weight:600;margin:4px 0}
+.hw{width:100%;box-sizing:border-box;background:var(--bg);border:1px solid transparent;border-radius:8px;padding:8px 10px;color:var(--text);font-size:13px;margin-top:6px;outline:none}
+.hw:focus{border-color:var(--accent)}
+.del{background:none;border:none;color:#ff4d4f;font-size:16px;cursor:pointer}
+.add-box{display:flex;gap:8px;margin-top:16px}
+.add-in{flex:1;padding:12px;border-radius:12px;border:none;background:var(--card);color:var(--text);font-size:14px;outline:none}
+.add-btn{background:var(--accent);color:#fff;border:none;border-radius:12px;padding:0 18px;font-size:20px;font-weight:bold;cursor:pointer}
+.empty{text-align:center;color:var(--hint);padding:30px 0;font-size:14px}
+.footer{text-align:center;font-size:11px;color:var(--hint);opacity:0.7;margin-top:24px}
+</style>
+</head>
+<body>
+<div class="content">
+<div class="header">
+<h1>Расписание</h1>
+<div class="palette">
+<div class="dot active" style="background:#7c5dfa" data-c="#7c5dfa" data-s="rgba(124,93,250,0.15)"></div>
+<div class="dot" style="background:#ff5c8a" data-c="#ff5c8a" data-s="rgba(255,92,138,0.15)"></div>
+<div class="dot" style="background:#2aabee" data-c="#2aabee" data-s="rgba(42,171,238,0.15)"></div>
+<div class="dot" style="background:#2ecc71" data-c="#2ecc71" data-s="rgba(46,204,113,0.15)"></div>
+<div class="dot" style="background:#f39c12" data-c="#f39c12" data-s="rgba(243,156,18,0.15)"></div>
+</div>
+</div>
+<div class="days" id="days"></div>
+<div id="list"></div>
+<div class="add-box">
+<input type="text" id="new-l" class="add-in" placeholder="Добавить урок...">
+<button class="add-btn" onclick="addL()">+</button>
+</div>
+</div>
+<div class="footer">made by s.</div>
+<script>
+const tg=window.Telegram.WebApp;tg.expand();
+const dNames=['Пн','Вт','Ср','Чт','Пт','Сб'];
+let cur=new Date().getDay()-1;if(cur<0||cur>5)cur=0;
+let data={0:[{n:'Профмат',h:''},{n:'Информатика',h:''},{n:'Английский',h:''}],1:[{n:'Русский язык',h:''}],2:[{n:'Информатика',h:''}],3:[{n:'Профмат',h:''}],4:[{n:'Английский',h:''}],5:[{n:'Подготовка к ЕГЭ',h:''}]};
+function save(){const j=JSON.stringify(data);localStorage.setItem('sch_v2',j);if(tg.CloudStorage)tg.CloudStorage.setItem('sch',j)}
+function load(){const l=localStorage.getItem('sch_v2');if(l)data=JSON.parse(l);if(tg.CloudStorage)tg.CloudStorage.getItem('sch',(e,v)=>{if(!e&&v){data=JSON.parse(v);renderL()}})}
+function setCol(c,s){document.documentElement.style.setProperty('--accent',c);document.documentElement.style.setProperty('--accent-soft',s);localStorage.setItem('sch_col',JSON.stringify({c,s}));document.querySelectorAll('.dot').forEach(d=>d.classList.toggle('active',d.dataset.c===c))}
+document.querySelectorAll('.dot').forEach(d=>d.onclick=()=>{setCol(d.dataset.c,d.dataset.s);if(tg.HapticFeedback)tg.HapticFeedback.selectionChanged()});
+function renderD(){const box=document.getElementById('days');box.innerHTML='';dNames.forEach((n,i)=>{const b=document.createElement('button');b.className='day-btn'+(i===cur?' active':'');b.textContent=n;b.onclick=()=>{cur=i;renderD();renderL()};box.appendChild(b)})}
+function renderL(){const l=document.getElementById('list');const arr=data[cur]||[];l.innerHTML='';if(!arr.length){l.innerHTML='<div class="empty">Уроков пока нет</div>';return}arr.forEach((x,i)=>{const c=document.createElement('div');c.className='card';c.innerHTML=`<div class="top"><span class="num">${i+1} урок</span><button class="del" onclick="delL(${i})">✕</button></div><div class="name">${x.n}</div><input class="hw" placeholder="Домашка..." value="${x.h||''}" oninput="updH(${i},this.value)">`;l.appendChild(c)})}
+function addL(){const inp=document.getElementById('new-l');const n=inp.value.trim();if(!n)return;if(!data[cur])data[cur]=[];data[cur].push({n,h:''});inp.value='';save();renderL()}
+function delL(i){data[cur].splice(i,1);save();renderL()}
+function updH(i,v){data[cur][i].h=v;save()}
+const sc=localStorage.getItem('sch_col');if(sc){const{c,s}=JSON.parse(sc);setCol(c,s)}
+load();renderD();renderL();
+</script>
+</body>
+</html>
