@@ -1,203 +1,245 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>BLACKWOOD Studio — Онлайн-запись</title>
-    <script src="https://telegram.org"></script>
-  <script src="https://tailwindcss.com"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111211">
+  <meta name="description" content="NOIR — барбершоп. Выберите услугу, мастера и удобное время для визита.">
+  <title>NOIR — Barbershop</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
-    body {
-      background-color: var(--tg-theme-bg-color, #0f0f11);
-      color: var(--tg-theme-text-color, #ffffff);
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      -webkit-tap-highlight-color: transparent;
-    }
-    .card {
-      background-color: var(--tg-theme-secondary-bg-color, #1c1c20);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-    }
-    .selected-card {
-      border-color: #f59e0b;
-      background: rgba(245, 158, 11, 0.12);
-    }
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-  </style>
+ :root {
+  --bg:#f1f0ec; --paper:#fbfaf7; --ink:#171917; --muted:#858780; --line:#deded7;
+  --gold:#b99a69; --dark:#151715; --radius:5px; --safe-bottom:env(safe-area-inset-bottom, 0px);
+}
+*{box-sizing:border-box} html{scroll-behavior:smooth} body{margin:0;background:var(--bg);color:var(--ink);font-family:"DM Sans",sans-serif;-webkit-font-smoothing:antialiased}
+button,a{font:inherit} button{cursor:pointer} a{color:inherit;text-decoration:none}.app-shell{max-width:520px;min-height:100vh;margin:0 auto;background:var(--paper);position:relative;overflow:hidden;padding-bottom:calc(78px + var(--safe-bottom));box-shadow:0 0 60px #0000000b}
+.topbar{height:70px;padding:0 22px;display:flex;align-items:center;justify-content:space-between;background:var(--paper);position:relative;z-index:2;border-bottom:1px solid #00000008}
+.brand{display:flex;align-items:center;gap:10px}.brand-mark{font:800 30px Manrope;letter-spacing:-4px}.brand-mark span,.page-heading h1 span{color:var(--gold)}.brand-copy{display:flex;flex-direction:column;line-height:1.05;letter-spacing:2px}.brand-copy b{font:800 13px Manrope;letter-spacing:3px}.brand-copy small{font-size:8px;letter-spacing:2.4px;color:var(--muted);margin-top:4px}
+.icon-button{width:39px;height:39px;border:1px solid var(--line);background:transparent;border-radius:50%;display:grid;place-items:center;position:relative}.icon-button svg{width:19px;stroke:var(--ink);fill:none;stroke-width:1.5}.notification-dot{position:absolute;width:7px;height:7px;background:var(--gold);border-radius:50%;right:5px;top:5px}
+.page{display:none;animation:appear .28s ease}.page.active{display:block}@keyframes appear{from{opacity:.4;transform:translateY(5px)}to{opacity:1;transform:none}}
+.hero{height:510px;background:#222;position:relative;color:white;overflow:hidden}.hero-photo{position:absolute;inset:0;background:url("https://images.unsplash.com/photo-1503951914875-452162b0f3f1?auto=format&fit=crop&w=1200&q=85") center/cover;filter:brightness(.75)}.hero-shade{position:absolute;inset:0;background:linear-gradient(90deg,#111c 0%,#1118 52%,#1112),linear-gradient(0deg,#1119,transparent 60%)}.hero-content{position:absolute;left:25px;right:20px;top:100px}.eyebrow{font-size:9px;letter-spacing:2px;font-weight:700;color:var(--gold);display:block}.eyebrow.light{color:#d6bd94}.hero h1{font:800 clamp(35px,9vw,49px)/1.07 Manrope;letter-spacing:-2px;margin:19px 0 15px}.hero h1 em{font-style:normal;color:#d4b88b}.hero-content p{font-size:13px;line-height:1.7;color:#e0e0dc;margin-bottom:27px}.button{border:0;border-radius:2px;padding:15px 19px;font-weight:700;font-size:11px;letter-spacing:.5px;display:inline-flex;align-items:center;justify-content:space-between;gap:25px;min-height:48px}.button span{font-size:16px}.button-light{background:#f4f1e9;color:#171917}.button-dark{background:var(--dark);color:white}.button-outline-light{border:1px solid #ffffff70;background:transparent;color:white}.hero-index{position:absolute;bottom:23px;right:24px;display:flex;align-items:center;gap:10px;font-size:9px;letter-spacing:1px}.hero-index i{width:42px;height:1px;background:#ffffff80}
+.intro-row{padding:43px 24px 35px;display:grid;grid-template-columns:1fr 1fr;gap:18px}.intro-row h2,.section-heading h2,.location-block h2,.team-copy h2{font:700 25px/1.17 Manrope;letter-spacing:-1px;margin:12px 0 0}.intro-row>p{font-size:11px;line-height:1.8;color:#73766f;margin:21px 0 0}.section-block{padding:15px 24px 42px}.section-heading{display:flex;justify-content:space-between;align-items:end;margin-bottom:19px}.section-heading h2{font-size:26px}.text-link{border:0;background:none;color:#6f716b;font-size:10px;padding:8px 0}.service-list{display:flex;flex-direction:column}.service-item{display:grid;grid-template-columns:47px 1fr auto;gap:13px;align-items:center;padding:16px 0;border-top:1px solid var(--line)}.service-number{font:600 11px Manrope;color:var(--gold)}.service-info b{font:700 13px Manrope;display:block}.service-info small{display:block;color:var(--muted);font-size:10px;margin-top:5px}.service-price{text-align:right;font:700 13px Manrope;white-space:nowrap}.service-price small{display:block;color:var(--muted);font:10px "DM Sans";margin-top:5px}.service-item .choose{border:1px solid var(--line);background:none;border-radius:50%;width:29px;height:29px;margin-left:7px;color:var(--gold)}
+.team-preview{min-height:390px;background:#1c201d;color:white;position:relative;display:flex;align-items:end;padding:27px 24px;overflow:hidden}.team-image{position:absolute;inset:0;background:linear-gradient(0deg,#101310 2%,#101310c9 45%,#10131020),url("https://images.unsplash.com/photo-1621605815971-fbc98d665033?auto=format&fit=crop&w=1200&q=85") center/cover}.team-copy{position:relative;max-width:300px}.team-copy h2{font-size:34px;margin:13px 0}.team-copy p{font-size:11px;line-height:1.7;color:#d1d2cd;max-width:250px;margin-bottom:20px}
+.location-block{padding-top:43px}.location-block h2{font-size:30px;margin:12px 0 23px}.location-card{padding:17px;border:1px solid var(--line);display:flex;align-items:center;gap:13px}.location-pin{width:37px;height:37px;background:var(--dark);color:var(--gold);display:grid;place-items:center;font:800 15px Manrope}.location-card b{font-size:11px;display:block}.location-card small{font-size:10px;color:var(--muted);display:block;margin-top:5px}.location-arrow{margin-left:auto;color:var(--gold)}.muted{color:var(--muted)}.tiny{font-size:9px;line-height:1.5}
+.page-heading{padding:42px 24px 26px}.page-heading h1{font:800 42px/1.05 Manrope;letter-spacing:-2px;margin:12px 0}.page-heading p{font-size:12px;color:var(--muted);margin:0;line-height:1.6}.full-list{padding:0 24px 30px}.full-list .service-item{grid-template-columns:36px 1fr auto}.full-list .service-item{cursor:pointer}.full-list .service-item:active{opacity:.65}
+.master-grid{padding:0 24px 35px;display:grid;grid-template-columns:1fr 1fr;gap:12px}.master-card{background:#eeede8}.master-photo{height:205px;background-size:cover;background-position:center;filter:saturate(.75)}.master-details{padding:13px}.master-details b{font:700 13px Manrope;display:block}.master-details small{font-size:10px;color:var(--muted);display:block;margin-top:5px;line-height:1.5}.master-details .master-exp{color:#9a8058;margin-top:9px}
+.steps{display:flex;align-items:center;padding:0 23px 27px;gap:8px}.steps>i{height:1px;background:var(--line);flex:1}.step{font:700 10px Manrope;color:#aaa}.step.active{color:var(--gold)}.step small{display:block;font:9px "DM Sans";margin-top:4px;color:var(--muted)}
+.booking-panel{padding:0 24px 30px}.booking-panel h2{font:700 20px Manrope;margin:0 0 7px}.booking-panel>p{font-size:11px;color:var(--muted);margin:0 0 18px}.choice-card{border:1px solid var(--line);padding:15px;margin-bottom:9px;display:flex;align-items:center;gap:12px;background:white;width:100%;text-align:left;color:var(--ink)}.choice-card.selected{border-color:var(--gold);background:#f8f5ef}.choice-card .choice-icon{width:35px;height:35px;background:#efeee8;display:grid;place-items:center;color:#9c8056;font-size:15px}.choice-card .choice-main{flex:1}.choice-card b{font:700 12px Manrope;display:block}.choice-card small{font-size:10px;color:var(--muted);display:block;margin-top:5px}.choice-card strong{font:700 12px Manrope}.choice-check{color:var(--gold);font-size:17px}
+.date-strip{display:flex;gap:7px;overflow-x:auto;padding:3px 0 12px;scrollbar-width:none}.date-strip::-webkit-scrollbar{display:none}.date-option{flex:0 0 59px;border:1px solid var(--line);background:white;padding:10px 4px;text-align:center;color:var(--ink)}.date-option b{font:700 15px Manrope;display:block}.date-option small{font-size:9px;color:var(--muted);display:block;margin-top:5px}.date-option.selected{background:var(--dark);border-color:var(--dark);color:white}.date-option.selected small{color:#d3c09f}.time-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0 20px}.time-option{border:1px solid var(--line);background:white;padding:12px 2px;font-size:11px;color:var(--ink)}.time-option.selected{background:var(--dark);color:white;border-color:var(--dark)}.time-option:disabled{opacity:.28;text-decoration:line-through;cursor:not-allowed}
+.form-field{display:block;margin:15px 0}.form-field span{display:block;font-size:10px;font-weight:700;margin-bottom:7px}.form-field input{width:100%;height:48px;border:1px solid var(--line);background:white;padding:0 13px;font:12px "DM Sans";outline:none;border-radius:0}.form-field input:focus{border-color:var(--gold)}.form-error{color:#a24c42;font-size:10px;min-height:15px;margin:4px 0}.booking-actions{display:flex;gap:9px;margin-top:22px}.booking-actions .button{flex:1}.button-ghost{border:1px solid var(--line);background:transparent;color:var(--ink);justify-content:center}.full-width{width:100%}.summary-box{background:#efeee8;padding:16px;margin:15px 0}.summary-line{display:flex;justify-content:space-between;gap:12px;padding:8px 0;font-size:11px}.summary-line span:first-child{color:var(--muted)}.summary-line b{text-align:right}.summary-total{border-top:1px solid #d8d6ce;margin-top:7px;padding-top:13px;font-weight:700}.sticky-action{position:sticky;bottom:75px;padding:13px 24px;background:linear-gradient(0deg,var(--paper) 75%,transparent)}
+.empty-state{padding:28px 20px;border:1px dashed var(--line);text-align:center}.empty-state .empty-mark{font:800 34px Manrope;color:var(--gold)}.empty-state h3{font:700 17px Manrope;margin:10px 0}.empty-state p{font-size:11px;color:var(--muted);line-height:1.6}.booking-card{border:1px solid var(--line);padding:17px;margin:0 24px 12px;background:white}.booking-card-top{display:flex;justify-content:space-between;gap:10px}.booking-card h3{font:700 14px Manrope;margin:0}.booking-status{font-size:9px;color:#74836b;background:#edf1e9;padding:5px 7px;height:max-content}.booking-card p{font-size:10px;color:var(--muted);line-height:1.7}.cancel-button{border:0;background:none;color:#a05d51;font-size:10px;padding:5px 0}
+.bottom-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(520px,100%);height:calc(69px + var(--safe-bottom));padding:7px 10px calc(7px + var(--safe-bottom));display:flex;justify-content:space-around;align-items:center;background:#fbfaf7f2;backdrop-filter:blur(16px);border-top:1px solid #0000000d;z-index:5}.nav-item{border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:3px;color:#999b94;min-width:49px}.nav-item small{font-size:9px}.nav-icon{font-size:20px;line-height:22px}.nav-item.active{color:var(--ink)}.nav-book-icon{width:35px;height:35px;margin-top:-22px;border-radius:50%;display:grid;place-items:center;background:var(--dark);color:var(--gold);font-size:23px;border:4px solid var(--paper)}.nav-book small{color:var(--ink)}
+.toast{position:fixed;z-index:20;left:50%;bottom:calc(85px + var(--safe-bottom));transform:translate(-50%,20px);background:#20231f;color:white;padding:12px 17px;font-size:11px;opacity:0;pointer-events:none;transition:.25s;white-space:nowrap}.toast.show{opacity:1;transform:translate(-50%,0)}
+.modal-backdrop{position:fixed;inset:0;background:#101310a8;z-index:30;display:grid;place-items:center;padding:20px}.modal-backdrop[hidden]{display:none}.modal{position:relative;background:var(--paper);padding:29px 23px;width:min(100%,390px);max-height:85vh;overflow:auto}.modal-close{position:absolute;right:15px;top:10px;border:0;background:none;font-size:25px;color:var(--muted)}.modal h2{font:700 24px Manrope;margin:12px 0}.modal p{font-size:11px;line-height:1.7;color:var(--muted)}
+@media(min-width:600px){body{padding:20px 0}.app-shell{min-height:calc(100vh - 40px);border-radius:9px}.bottom-nav{bottom:20px;border-radius:0 0 9px 9px}.hero{height:550px}.hero-content{left:35px}.intro-row,.section-block,.location-block{padding-left:32px;padding-right:32px}.page-heading{padding-left:32px;padding-right:32px}}
+@media(max-width:360px){.hero{height:475px}.hero-content{top:80px}.hero h1{font-size:34px}.time-grid{grid-template-columns:repeat(3,1fr)}.master-photo{height:170px}}
+
+</style>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
 </head>
-<body class="pb-24 select-none">
-
-  <div class="p-4 pt-3 flex items-center justify-between border-b border-white/10">
-    <div>
-      <span class="text-xs uppercase tracking-widest text-amber-400 font-semibold">Демо Mini App</span>
-      <h1 class="text-xl font-bold mt-0.5">BLACKWOOD Studio</h1>
-    </div>
-    <div id="user-badge" class="text-xs px-3 py-1.5 rounded-full bg-white/10 text-gray-300">
-      Гость
-    </div>
-  </div>
-
-  <div class="p-4">
-    <div class="rounded-2xl p-4 bg-gradient-to-r from-amber-500/20 via-orange-500/15 to-transparent border border-amber-500/30 flex items-center justify-between">
-      <div>
-        <p class="text-xs text-amber-300 font-medium">Первый визит</p>
-        <p class="text-base font-bold mt-0.5">Скидка 20% на комплекс</p>
-        <p class="text-xs text-gray-400 mt-1">Автоматически применится при записи</p>
-      </div>
-      <span class="text-3xl">✂️</span>
-    </div>
-  </div>
-
-  <div class="px-4 mt-1">
-    <h2 class="text-sm font-semibold text-gray-400 uppercase tracking-wider mb-3">1. Выберите услугу</h2>
-    <div id="services-list" class="space-y-2.5"></div>
-  </div>
-
-  <div class="px-4 mt-6">
-    <h2 class="text-sm font-semibold text-gray-400 uppercase tracking-wider mb-3">2. Выберите мастера</h2>
-    <div id="masters-list" class="flex gap-3 overflow-x-auto no-scrollbar pb-1"></div>
-  </div>
-
-  <div class="px-4 mt-6">
-    <h2 class="text-sm font-semibold text-gray-400 uppercase tracking-wider mb-3">3. Свободное время на завтра</h2>
-    <div id="times-list" class="grid grid-cols-4 gap-2"></div>
-  </div>
-
-  <div id="fallback-footer" class="fixed bottom-0 left-0 right-0 p-4 bg-[#0f0f11]/95 backdrop-blur border-t border-white/10 hidden">
-    <button onclick="submitBooking()" class="w-full py-3.5 rounded-xl bg-amber-500 text-black font-bold text-base active:scale-[0.98] transition">
-      Подтвердить запись
-    </button>
-  </div>
-
-  <div id="success-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-5 z-50">
-    <div class="card rounded-3xl p-6 max-w-sm w-full text-center">
-      <div class="w-14 h-14 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-3xl mx-auto mb-4">✓</div>
-      <h3 class="text-xl font-bold">Вы записаны!</h3>
-      <p id="booking-summary" class="text-sm text-gray-300 mt-2 leading-relaxed"></p>
-      <p class="text-xs text-gray-500 mt-3">В реальном проекте заявка сразу улетает в Telegram администратору и в CRM.</p>
-      <button onclick="closeModal()" class="mt-5 w-full py-3 rounded-xl bg-white/10 hover:bg-white/15 font-semibold text-sm">
-        Отлично
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" data-nav="home" aria-label="NOIR — на главную">
+        <span class="brand-mark">N<span>.</span></span>
+        <span class="brand-copy"><b>NOIR</b><small>BARBERSHOP</small></span>
+      </a>
+      <button class="icon-button" id="profileButton" aria-label="Мои записи">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 21a8 8 0 0 0-16 0M12 13a5 5 0 1 0 0-10 5 5 0 0 0 0 10Z"/></svg>
+        <span class="notification-dot" id="bookingDot" hidden></span>
       </button>
+    </header>
+
+    <main>
+      <section class="page active" id="homePage">
+        <div class="hero">
+          <div class="hero-photo"></div>
+          <div class="hero-shade"></div>
+          <div class="hero-content">
+            <span class="eyebrow light">МЕСТО, ГДЕ ФОРМИРУЕТСЯ СТИЛЬ</span>
+            <h1>ТВОЙ СТИЛЬ.<br><em>ТВОИ ПРАВИЛА.</em></h1>
+            <p>Точная работа. Сильная команда.<br>Никаких компромиссов.</p>
+            <button class="button button-light" data-nav="booking">Записаться <span>↗</span></button>
+          </div>
+          <div class="hero-index"><span>01</span><i></i><span>04</span></div>
+        </div>
+
+        <div class="intro-row">
+          <div><span class="eyebrow">NOIR EXPERIENCE</span><h2>Больше, чем<br>просто стрижка.</h2></div>
+          <p>Пространство для тех, кто ценит детали. Подберём форму, подчеркнём характер и позаботимся о каждой мелочи.</p>
+        </div>
+
+        <section class="section-block">
+          <div class="section-heading"><div><span class="eyebrow">ВЫБОР КОМАНДЫ</span><h2>Популярное</h2></div><button class="text-link" data-nav="services">Все услуги ↗</button></div>
+          <div class="service-list" id="featuredServices"></div>
+        </section>
+
+        <section class="team-preview">
+          <div class="team-image"></div>
+          <div class="team-copy"><span class="eyebrow light">НАШИ МАСТЕРА</span><h2>У каждого<br>свой почерк.</h2><p>Опыт, насмотренность и внимание к форме — то, что объединяет нашу команду.</p><button class="button button-outline-light" data-nav="team">Познакомиться ↗</button></div>
+        </section>
+
+        <section class="section-block location-block">
+          <span class="eyebrow">ЖДЁМ ТЕБЯ</span><h2>Найди свой<br>маршрут к NOIR.</h2>
+          <div class="location-card"><div class="location-pin">N.</div><div><b>Москва, Большая Никитская, 22</b><small>Ежедневно · 10:00–22:00</small></div><span class="location-arrow">↗</span></div>
+          <p class="muted tiny">Адрес и график вымышлены и используются для демонстрации интерфейса.</p>
+        </section>
+      </section>
+
+      <section class="page" id="servicesPage">
+        <div class="page-heading"><span class="eyebrow">МЕНЮ NOIR</span><h1>Услуги<span>.</span></h1><p>Выбери то, что подходит именно тебе.</p></div>
+        <div class="service-list full-list" id="allServices"></div>
+        <div class="sticky-action"><button class="button button-dark full-width" data-nav="booking">Перейти к записи <span>↗</span></button></div>
+      </section>
+
+      <section class="page" id="teamPage">
+        <div class="page-heading"><span class="eyebrow">ЛЮДИ ЗА РЕЗУЛЬТАТОМ</span><h1>Команда<span>.</span></h1><p>Четыре характера. Один стандарт качества.</p></div>
+        <div class="master-grid" id="masterGrid"></div>
+      </section>
+
+      <section class="page" id="bookingPage">
+        <div class="page-heading booking-heading"><span class="eyebrow">ТВОЙ ВИЗИТ В NOIR</span><h1>Запись<span>.</span></h1><p>Всего несколько шагов — и время за тобой.</p></div>
+        <div class="steps" id="steps"><span class="step active">01 <small>Услуга</small></span><i></i><span class="step">02 <small>Мастер</small></span><i></i><span class="step">03 <small>Время</small></span><i></i><span class="step">04 <small>Данные</small></span></div>
+        <div id="bookingContent"></div>
+      </section>
+
+      <section class="page" id="myBookingsPage">
+        <div class="page-heading"><span class="eyebrow">ТВОЯ ИСТОРИЯ</span><h1>Мои записи<span>.</span></h1><p>Все запланированные визиты в одном месте.</p></div>
+        <div id="bookingsList"></div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav" aria-label="Основная навигация">
+      <button class="nav-item active" data-nav="home"><span class="nav-icon">⌂</span><small>Главная</small></button>
+      <button class="nav-item" data-nav="services"><span class="nav-icon">✳</span><small>Услуги</small></button>
+      <button class="nav-item nav-book" data-nav="booking"><span class="nav-book-icon">＋</span><small>Запись</small></button>
+      <button class="nav-item" data-nav="team"><span class="nav-icon">♙</span><small>Команда</small></button>
+      <button class="nav-item" data-nav="myBookings"><span class="nav-icon">▤</span><small>Записи</small></button>
+    </nav>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <div class="modal-backdrop" id="modalBackdrop" hidden>
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <button class="modal-close" id="modalClose" aria-label="Закрыть">×</button>
+        <span class="eyebrow">NOIR / BARBERSHOP</span><h2 id="modalTitle">Подтверждение</h2><div id="modalBody"></div>
+      </div>
     </div>
   </div>
-
   <script>
-    const tg = window.Telegram?.WebApp;
-    if (tg) {
-      tg.ready();
-      tg.expand();
-      if (tg.initDataUnsafe?.user?.first_name) {
-        document.getElementById('user-badge').innerText = '👋 ' + tg.initDataUnsafe.user.first_name;
-      }
+(() => {
+  "use strict";
+
+  const SERVICES = [
+    {id:"classic",name:"Мужская стрижка",desc:"Консультация · мытьё · укладка",duration:60,price:2200,icon:"✂"},
+    {id:"fade",name:"Fade / Skin fade",desc:"Чистый переход и точная геометрия",duration:60,price:2500,icon:"◒"},
+    {id:"beard",name:"Моделирование бороды",desc:"Форма · контур · уход",duration:30,price:1300,icon:"⌁"},
+    {id:"combo",name:"Стрижка + борода",desc:"Комплексный образ под ключ",duration:90,price:3200,icon:"✳"},
+    {id:"head",name:"Стрижка машинкой",desc:"Равномерная длина и чёткий контур",duration:30,price:1500,icon:"▤"},
+    {id:"royal",name:"NOIR ritual",desc:"Стрижка · борода · горячее полотенце",duration:120,price:4500,icon:"♜"}
+  ];
+  const MASTERS = [
+    {id:"alex",name:"Александр Волков",role:"Топ-барбер · классика",exp:"8 лет опыта",photo:"https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=700&q=80",about:"Работает с формой и пропорциями. Любит чистую классику и аккуратные текстуры."},
+    {id:"misha",name:"Михаил Орлов",role:"Барбер · современные формы",exp:"5 лет опыта",photo:"https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=700&q=80",about:"Специализируется на fade, crop и современных коротких стрижках."},
+    {id:"dan",name:"Даниил Морозов",role:"Барбер · борода и контур",exp:"6 лет опыта",photo:"https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=700&q=80",about:"Внимателен к деталям и геометрии. Помогает подобрать форму бороды."},
+    {id:"leo",name:"Леонид Смирнов",role:"Арт-барбер · авторский стиль",exp:"10 лет опыта",photo:"https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=700&q=80",about:"Сочетает технику и индивидуальный подход. Любит сложные запросы."}
+  ];
+  const STORAGE_KEY = "noir_demo_bookings_v1";
+  const state = {page:"home",step:1,service:null,master:null,date:null,time:null,name:"",phone:"",bookings:[]};
+  const $ = (s,root=document) => root.querySelector(s);
+  const $$ = (s,root=document) => [...root.querySelectorAll(s)];
+  const rub = n => new Intl.NumberFormat("ru-RU").format(n) + " ₽";
+  const esc = value => String(value).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const today = () => { const d=new Date(); d.setHours(0,0,0,0); return d; };
+  const dateKey = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+  const dateLabel = key => new Date(key+"T12:00:00").toLocaleDateString("ru-RU",{day:"numeric",month:"long",weekday:"short"});
+  const shortDay = d => d.toLocaleDateString("ru-RU",{weekday:"short"}).replace(".","");
+  const loadBookings = () => { try { const v=JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]"); return Array.isArray(v)?v:[]; } catch { return []; } };
+  const saveBookings = () => { try { localStorage.setItem(STORAGE_KEY,JSON.stringify(state.bookings)); } catch { toast("Не удалось сохранить запись на устройстве"); } };
+  state.bookings=loadBookings();
+
+  function toast(message){const el=$("#toast");el.textContent=message;el.classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove("show"),2400);}
+  function navigate(page){
+    state.page=page;
+    $$(".page").forEach(p=>p.classList.toggle("active",p.id===page+"Page"));
+    $$(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.nav===page));
+    if(page==="booking") renderBooking();
+    if(page==="myBookings") renderBookings();
+    window.scrollTo({top:0,behavior:"smooth"});
+    if(window.Telegram?.WebApp) Telegram.WebApp.HapticFeedback?.selectionChanged();
+  }
+  function renderServiceList(target,limit){
+    const items=limit?SERVICES.slice(0,limit):SERVICES;
+    $(target).innerHTML=items.map((s,i)=>`<div class="service-item" ${limit?'':'data-service="'+s.id+'"'}><span class="service-number">0${i+1}</span><div class="service-info"><b>${s.name}</b><small>${s.desc}</small></div><div class="service-price">${rub(s.price)}<small>${s.duration} мин</small></div>${limit?`<button class="choose" data-pick-service="${s.id}" aria-label="Выбрать ${s.name}">↗</button>`:""}</div>`).join("");
+  }
+  function renderMasters(){
+    $("#masterGrid").innerHTML=MASTERS.map(m=>`<article class="master-card"><div class="master-photo" style="background-image:url('${m.photo}')"></div><div class="master-details"><b>${m.name}</b><small>${m.role}</small><small class="master-exp">${m.exp}</small><small>${m.about}</small></div></article>`).join("");
+  }
+  function setStep(n){state.step=n;$$(".step").forEach((el,i)=>el.classList.toggle("active",i<n));}
+  function renderBooking(){
+    setStep(state.step);
+    const host=$("#bookingContent");
+    if(state.step===1){
+      host.innerHTML=`<div class="booking-panel"><h2>Выбери услугу</h2><p>Стоимость и длительность указаны заранее.</p>${SERVICES.map(s=>`<button class="choice-card ${state.service===s.id?'selected':''}" data-select-service="${s.id}"><span class="choice-icon">${s.icon}</span><span class="choice-main"><b>${s.name}</b><small>${s.duration} минут · ${s.desc}</small></span><strong>${rub(s.price)}</strong><span class="choice-check">${state.service===s.id?'✓':'＋'}</span></button>`).join("")}<div class="booking-actions"><button class="button button-dark full-width" id="nextStep" ${!state.service?'disabled':''}>Продолжить <span>→</span></button></div></div>`;
+    } else if(state.step===2){
+      host.innerHTML=`<div class="booking-panel"><h2>Выбери мастера</h2><p>Или доверь выбор команде NOIR.</p><button class="choice-card ${state.master==='any'?'selected':''}" data-select-master="any"><span class="choice-icon">✳</span><span class="choice-main"><b>Любой свободный мастер</b><small>Подберём специалиста под услугу</small></span><span class="choice-check">${state.master==='any'?'✓':'＋'}</span></button>${MASTERS.map(m=>`<button class="choice-card ${state.master===m.id?'selected':''}" data-select-master="${m.id}"><span class="choice-icon">♙</span><span class="choice-main"><b>${m.name}</b><small>${m.role} · ${m.exp}</small></span><span class="choice-check">${state.master===m.id?'✓':'＋'}</span></button>`).join("")}<div class="booking-actions"><button class="button button-ghost" id="prevStep">Назад</button><button class="button button-dark" id="nextStep" ${!state.master?'disabled':''}>Продолжить →</button></div></div>`;
+    } else if(state.step===3){
+      const dates=Array.from({length:10},(_,i)=>{const d=today();d.setDate(d.getDate()+i);return d;});
+      const times=["10:00","10:30","11:00","11:30","12:00","12:30","13:00","14:00","14:30","15:00","15:30","16:00","16:30","17:00","17:30","18:00","18:30","19:00","19:30","20:00","20:30","21:00"];
+      const booked=state.bookings.filter(b=>b.date===state.date && b.master===state.master);
+      host.innerHTML=`<div class="booking-panel"><h2>Дата и время</h2><p>Выбери удобный день и свободный слот.</p><div class="date-strip">${dates.map(d=>{const k=dateKey(d);return `<button class="date-option ${state.date===k?'selected':''}" data-date="${k}"><b>${d.getDate()}</b><small>${shortDay(d)}</small></button>`}).join("")}</div><div class="eyebrow" style="margin:14px 0 5px">ДОСТУПНОЕ ВРЕМЯ</div><div class="time-grid">${times.map(t=>{const unavailable=booked.some(b=>b.time===t);return `<button class="time-option ${state.time===t?'selected':''}" data-time="${t}" ${unavailable?'disabled':''}>${t}</button>`}).join("")}</div><div class="booking-actions"><button class="button button-ghost" id="prevStep">Назад</button><button class="button button-dark" id="nextStep" ${!state.date||!state.time?'disabled':''}>Продолжить →</button></div></div>`;
+    } else {
+      const service=SERVICES.find(s=>s.id===state.service), master=state.master==="any"?"Любой свободный мастер":MASTERS.find(m=>m.id===state.master)?.name;
+      host.innerHTML=`<div class="booking-panel"><h2>Остался последний шаг</h2><p>Оставь контакты, чтобы сохранить запись на этом устройстве.</p><div class="summary-box"><div class="summary-line"><span>Услуга</span><b>${service.name}</b></div><div class="summary-line"><span>Мастер</span><b>${master}</b></div><div class="summary-line"><span>Дата</span><b>${dateLabel(state.date)}, ${state.time}</b></div><div class="summary-line"><span>Длительность</span><b>${service.duration} мин</b></div><div class="summary-line summary-total"><span>Итого</span><b>${rub(service.price)}</b></div></div><form id="contactForm" novalidate><label class="form-field"><span>ТВОЁ ИМЯ</span><input id="clientName" name="name" autocomplete="name" maxlength="60" placeholder="Например, Артём" value="${esc(state.name)}" required></label><label class="form-field"><span>НОМЕР ТЕЛЕФОНА</span><input id="clientPhone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="18" placeholder="+7 900 000-00-00" value="${esc(state.phone)}" required></label><div class="form-error" id="formError"></div><p class="tiny muted">Нажимая «Подтвердить», ты создаёшь демонстрационную запись, которая хранится только в этом браузере.</p><div class="booking-actions"><button type="button" class="button button-ghost" id="prevStep">Назад</button><button class="button button-dark" type="submit">Подтвердить ↗</button></div></form></div>`;
+      $("#clientPhone").addEventListener("input",e=>{let v=e.target.value.replace(/[^\d+]/g,"");if(v.startsWith("8"))v="+7"+v.slice(1);if(v.startsWith("7")&&!v.startsWith("+"))v="+"+v;e.target.value=v.slice(0,12);});
+      $("#contactForm").addEventListener("submit",submitBooking);
     }
-
-    const services = [
-      { id: 1, title: 'Мужская стрижка', time: '45 мин', price: 1800 },
-      { id: 2, title: 'Стрижка + Борода', time: '75 мин', price: 2700 },
-      { id: 3, title: 'Моделирование бороды', time: '30 мин', price: 1200 }
-    ];
-
-    const masters = [
-      { id: 1, name: 'Алексей', role: 'Топ-барбер', rating: '5.0', emoji: '🧔🏻‍♂️' },
-      { id: 2, name: 'Дмитрий', role: 'Старший мастер', rating: '4.9', emoji: '👨🏻‍🦱' },
-      { id: 3, name: 'Максим', role: 'Барбер', rating: '4.8', emoji: '🧑🏼‍🎤' }
-    ];
-
-    const times = ['10:00', '11:30', '13:00', '14:30', '16:00', '17:30', '19:00', '20:30'];
-
-    let state = {
-      service: services[0],
-      master: masters[0],
-      time: '13:00'
-    };
-
-    function haptic() {
-      if (tg?.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
-    }
-
-    function render() {
-      document.getElementById('services-list').innerHTML = services.map(s => `
-        <div onclick="selectService(${s.id})" class="card rounded-2xl p-3.5 flex items-center justify-between cursor-pointer transition ${state.service.id === s.id ? 'selected-card' : ''}">
-          <div>
-            <div class="font-semibold text-base">${s.title}</div>
-            <div class="text-xs text-gray-400 mt-0.5">Длительность: ${s.time}</div>
-          </div>
-          <div class="text-right">
-            <div class="font-bold text-amber-400">${s.price} ₽</div>
-          </div>
-        </div>
-      `).join('');
-
-      document.getElementById('masters-list').innerHTML = masters.map(m => `
-        <div onclick="selectMaster(${m.id})" class="card rounded-2xl p-3 min-w-[125px] text-center cursor-pointer transition ${state.master.id === m.id ? 'selected-card' : ''}">
-          <div class="text-3xl mb-1.5">${m.emoji}</div>
-          <div class="font-semibold text-sm">${m.name}</div>
-          <div class="text-[11px] text-gray-400">${m.role}</div>
-          <div class="text-xs text-amber-400 font-medium mt-1">★ ${m.rating}</div>
-        </div>
-      `).join('');
-
-      document.getElementById('times-list').innerHTML = times.map(t => `
-        <button onclick="selectTime('${t}')" class="card py-2.5 rounded-xl text-sm font-medium transition ${state.time === t ? 'selected-card text-amber-300 font-bold' : 'text-gray-300'}">
-          ${t}
-        </button>
-      `).join('');
-
-      updateMainButton();
-    }
-
-    function selectService(id) {
-      haptic();
-      state.service = services.find(s => s.id === id);
-      render();
-    }
-
-    function selectMaster(id) {
-      haptic();
-      state.master = masters.find(m => m.id === id);
-      render();
-    }
-
-    function selectTime(t) {
-      haptic();
-      state.time = t;
-      render();
-    }
-
-    function updateMainButton() {
-      const btnText = `Записаться • ${state.service.price} ₽`;
-      if (tg && tg.initData) {
-        tg.MainButton.setText(btnText);
-        tg.MainButton.color = '#f59e0b';
-        tg.MainButton.textColor = '#000000';
-        tg.MainButton.show();
-        tg.MainButton.onClick(submitBooking);
-      } else {
-        const fallback = document.getElementById('fallback-footer');
-        fallback.classList.remove('hidden');
-        fallback.querySelector('button').innerText = btnText;
-      }
-    }
-
-    function submitBooking() {
-      if (tg?.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
-      document.getElementById('booking-summary').innerHTML = `
-        Услуга: <b>${state.service.title}</b><br>
-        Мастер: <b>${state.master.name}</b><br>
-        Время: <b>Завтра в ${state.time}</b><br>
-        К оплате: <b>${state.service.price} ₽</b>
-      `;
-      const modal = document.getElementById('success-modal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    }
-
-    function closeModal() {
-      const modal = document.getElementById('success-modal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
-
-    render();
-  </script>
+  }
+  function submitBooking(e){
+    e.preventDefault();
+    const name=$("#clientName").value.trim(),phone=$("#clientPhone").value.trim(),error=$("#formError");
+    if(name.length<2){error.textContent="Укажи имя (не менее двух символов).";return;}
+    const digits=phone.replace(/\D/g,"");
+    if(digits.length<10||digits.length>11){error.textContent="Проверь номер телефона.";return;}
+    if(state.bookings.some(b=>b.date===state.date&&b.time===state.time&&b.master===state.master)){error.textContent="Это время уже занято в твоих сохранённых записях. Выбери другое.";return;}
+    const service=SERVICES.find(s=>s.id===state.service);
+    const booking={id:(window.crypto?.randomUUID?.()||String(Date.now())+Math.random().toString(16).slice(2)),service:state.service,master:state.master,date:state.date,time:state.time,name,phone,createdAt:new Date().toISOString()};
+    state.bookings.push(booking);state.name=name;state.phone=phone;saveBookings();updateDot();
+    $("#modalTitle").textContent="Ты записан.";
+    $("#modalBody").innerHTML=`<p>Запись сохранена на этом устройстве. Это демо — барбершоп не получит уведомление.</p><div class="summary-box"><div class="summary-line"><span>Услуга</span><b>${service.name}</b></div><div class="summary-line"><span>Дата</span><b>${dateLabel(booking.date)}, ${booking.time}</b></div><div class="summary-line"><span>Мастер</span><b>${booking.master==="any"?"Любой свободный мастер":MASTERS.find(m=>m.id===booking.master).name}</b></div><div class="summary-line summary-total"><span>Стоимость</span><b>${rub(service.price)}</b></div></div><button class="button button-dark full-width" id="modalDone">Отлично</button>`;
+    $("#modalBackdrop").hidden=false;$("#modalDone").addEventListener("click",()=>{$("#modalBackdrop").hidden=true;state.step=1;state.service=null;state.master=null;state.date=null;state.time=null;navigate("myBookings");});
+    if(window.Telegram?.WebApp) Telegram.WebApp.HapticFeedback?.notificationOccurred("success");
+  }
+  function renderBookings(){
+    const host=$("#bookingsList");
+    if(!state.bookings.length){host.innerHTML=`<div class="empty-state" style="margin:0 24px"><div class="empty-mark">N.</div><h3>Пока здесь пусто</h3><p>Твой следующий визит начинается с одного нажатия.</p><button class="button button-dark" data-nav="booking">Выбрать время ↗</button></div>`;return;}
+    const sorted=[...state.bookings].sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+    host.innerHTML=sorted.map(b=>{const s=SERVICES.find(x=>x.id===b.service),m=b.master==="any"?"Любой свободный мастер":MASTERS.find(x=>x.id===b.master)?.name||"Мастер";return `<article class="booking-card"><div class="booking-card-top"><h3>${s?.name||"Услуга"}</h3><span class="booking-status">СОХРАНЕНО</span></div><p>${dateLabel(b.date)} · ${b.time}<br>${m}<br>${rub(s?.price||0)} · ${s?.duration||0} мин</p><button class="cancel-button" data-cancel="${b.id}">Отменить запись ×</button></article>`}).join("");
+  }
+  function updateDot(){$("#bookingDot").hidden=state.bookings.length===0;}
+  document.addEventListener("click",e=>{
+    const nav=e.target.closest("[data-nav]");if(nav){e.preventDefault();navigate(nav.dataset.nav);return;}
+    const pick=e.target.closest("[data-pick-service]");if(pick){state.service=pick.dataset.pickService;state.step=2;state.master=null;navigate("booking");return;}
+    const serviceRow=e.target.closest("[data-service]");if(serviceRow){state.service=serviceRow.dataset.service;state.step=2;state.master=null;navigate("booking");return;}
+    const selectService=e.target.closest("[data-select-service]");if(selectService){state.service=selectService.dataset.selectService;renderBooking();return;}
+    const selectMaster=e.target.closest("[data-select-master]");if(selectMaster){state.master=selectMaster.dataset.selectMaster;renderBooking();return;}
+    const date=e.target.closest("[data-date]");if(date){state.date=date.dataset.date;state.time=null;renderBooking();return;}
+    const time=e.target.closest("[data-time]");if(time){state.time=time.dataset.time;renderBooking();return;}
+    if(e.target.closest("#nextStep")){if(state.step<4){state.step++;renderBooking();window.scrollTo({top:0,behavior:"smooth"});}return;}
+    if(e.target.closest("#prevStep")){state.step=Math.max(1,state.step-1);renderBooking();return;}
+    const cancel=e.target.closest("[data-cancel]");if(cancel){if(confirm("Отменить эту демонстрационную запись?")){state.bookings=state.bookings.filter(b=>b.id!==cancel.dataset.cancel);saveBookings();updateDot();renderBookings();toast("Запись отменена");}return;}
+  });
+  $("#profileButton").addEventListener("click",()=>navigate("myBookings"));
+  $("#modalClose").addEventListener("click",()=>$("#modalBackdrop").hidden=true);
+  $("#modalBackdrop").addEventListener("click",e=>{if(e.target.id==="modalBackdrop")e.currentTarget.hidden=true;});
+  renderServiceList("#featuredServices",3);renderServiceList("#allServices");renderMasters();updateDot();
+  if(window.Telegram?.WebApp){
+    const tg=window.Telegram.WebApp;tg.ready();tg.expand();
+    try{tg.setHeaderColor("#fbfaf7");tg.setBackgroundColor("#f1f0ec");}catch(_){}
+    if(tg.initDataUnsafe?.user?.first_name){state.name=tg.initDataUnsafe.user.first_name;}
+  }
+})();
+</script>
 </body>
 </html>
