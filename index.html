@@ -1,72 +1,203 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Расписание</title>
-<script src="https://telegram.org"></script>
-<style>
-:root{--accent:#7c5dfa;--accent-soft:rgba(124,93,250,0.15);--bg:var(--tg-theme-bg-color,#ffffff);--card:var(--tg-theme-secondary-bg-color,#f4f4f8);--text:var(--tg-theme-text-color,#1a1a1a);--hint:var(--tg-theme-hint-color,#888888)}
-body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--text);margin:0;padding:16px;min-height:100vh;box-sizing:border-box;display:flex;flex-direction:column;-webkit-tap-highlight-color:transparent}
-.content{flex:1}
-.header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
-h1{font-size:22px;margin:0}
-.palette{display:flex;gap:10px}
-.dot{width:24px;height:24px;border-radius:50%;border:2px solid transparent;cursor:pointer;transition:0.2s}
-.dot.active{border-color:var(--text);transform:scale(1.15)}
-.days{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:14px}
-.day-btn{flex:1;min-width:44px;padding:10px 6px;border:none;border-radius:12px;background:var(--card);color:var(--text);font-weight:600;font-size:14px;cursor:pointer}
-.day-btn.active{background:var(--accent);color:#fff}
-.card{background:var(--card);border-left:4px solid var(--accent);border-radius:14px;padding:12px 14px;margin-bottom:10px}
-.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
-.num{font-size:12px;font-weight:700;color:var(--accent);background:var(--accent-soft);padding:3px 8px;border-radius:8px}
-.name{font-size:16px;font-weight:600;margin:4px 0}
-.hw{width:100%;box-sizing:border-box;background:var(--bg);border:1px solid transparent;border-radius:8px;padding:8px 10px;color:var(--text);font-size:13px;margin-top:6px;outline:none}
-.hw:focus{border-color:var(--accent)}
-.del{background:none;border:none;color:#ff4d4f;font-size:18px;cursor:pointer;padding:4px 8px}
-.add-box{display:flex;gap:8px;margin-top:16px}
-.add-in{flex:1;padding:12px;border-radius:12px;border:none;background:var(--card);color:var(--text);font-size:14px;outline:none}
-.add-btn{background:var(--accent);color:#fff;border:none;border-radius:12px;padding:0 18px;font-size:22px;font-weight:bold;cursor:pointer}
-.empty{text-align:center;color:var(--hint);padding:30px 0;font-size:14px}
-.footer{text-align:center;font-size:11px;color:var(--hint);opacity:0.7;margin-top:24px}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>BLACKWOOD Studio — Онлайн-запись</title>
+  <script src="https://telegram.org"></script>
+  <script src="https://tailwindcss.com"></script>
+  <style>
+    body {
+      background-color: var(--tg-theme-bg-color, #0f0f11);
+      color: var(--tg-theme-text-color, #ffffff);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .card {
+      background-color: var(--tg-theme-secondary-bg-color, #1c1c20);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .selected-card {
+      border-color: #f59e0b;
+      background: rgba(245, 158, 11, 0.12);
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+  </style>
 </head>
-<body>
-<div class="content">
-<div class="header">
-<h1>Расписание</h1>
-<div class="palette">
-<div class="dot active" style="background:#7c5dfa" onclick="setCol('#7c5dfa','rgba(124,93,250,0.15)',this)"></div>
-<div class="dot" style="background:#ff5c8a" onclick="setCol('#ff5c8a','rgba(255,92,138,0.15)',this)"></div>
-<div class="dot" style="background:#2aabee" onclick="setCol('#2aabee','rgba(42,171,238,0.15)',this)"></div>
-<div class="dot" style="background:#2ecc71" onclick="setCol('#2ecc71','rgba(46,204,113,0.15)',this)"></div>
-<div class="dot" style="background:#f39c12" onclick="setCol('#f39c12','rgba(243,156,18,0.15)',this)"></div>
-</div>
-</div>
-<div class="days" id="days"></div>
-<div id="list"></div>
-<div class="add-box">
-<input type="text" id="new-l" class="add-in" placeholder="Добавить урок...">
-<button type="button" class="add-btn" onclick="addL()">+</button>
-</div>
-</div>
-<div class="footer">made by s.</div>
-<script>
-let tg=null;
-try{if(window.Telegram&&window.Telegram.WebApp){tg=window.Telegram.WebApp;tg.expand()}}catch(e){}
-const dNames=['Пн','Вт','Ср','Чт','Пт','Сб'];
-let cur=new Date().getDay()-1;if(cur<0||cur>5)cur=0;
-let data={0:[{n:'Профмат',h:''},{n:'Информатика',h:''},{n:'Английский',h:''}],1:[{n:'Русский язык',h:''}],2:[{n:'Информатика',h:''}],3:[{n:'Профмат',h:''}],4:[{n:'Английский',h:''}],5:[{n:'Подготовка к ЕГЭ',h:''}]};
-function save(){const j=JSON.stringify(data);try{localStorage.setItem('sch_v3',j)}catch(e){}try{if(tg&&tg.CloudStorage)tg.CloudStorage.setItem('sch',j)}catch(e){}}
-function load(){try{const l=localStorage.getItem('sch_v3');if(l)data=JSON.parse(l)}catch(e){}try{if(tg&&tg.CloudStorage)tg.CloudStorage.getItem('sch',(e,v)=>{if(!e&&v){data=JSON.parse(v);renderL()}})}catch(e){}}
-function setCol(c,s,el){document.documentElement.style.setProperty('--accent',c);document.documentElement.style.setProperty('--accent-soft',s);try{localStorage.setItem('sch_col',JSON.stringify({c,s}))}catch(e){}document.querySelectorAll('.dot').forEach(d=>d.classList.remove('active'));if(el)el.classList.add('active');try{if(tg&&tg.HapticFeedback)tg.HapticFeedback.selectionChanged()}catch(e){}}
-function renderD(){const box=document.getElementById('days');box.innerHTML='';dNames.forEach((n,i)=>{const b=document.createElement('button');b.type='button';b.className='day-btn'+(i===cur?' active':'');b.textContent=n;b.onclick=function(){cur=i;renderD();renderL()};box.appendChild(b)})}
-function renderL(){const l=document.getElementById('list');const arr=data[cur]||[];l.innerHTML='';if(!arr.length){l.innerHTML='<div class="empty">Уроков пока нет</div>';return}arr.forEach((x,i)=>{const c=document.createElement('div');c.className='card';c.innerHTML=`<div class="top"><span class="num">${i+1} урок</span><button type="button" class="del" onclick="delL(${i})">✕</button></div><div class="name">${x.n}</div><input class="hw" placeholder="Домашка..." value="${x.h||''}" oninput="updH(${i},this.value)">`;l.appendChild(c)})}
-function addL(){const inp=document.getElementById('new-l');const n=inp.value.trim();if(!n)return;if(!data[cur])data[cur]=[];data[cur].push({n:n,h:''});inp.value='';save();renderL()}
-function delL(i){data[cur].splice(i,1);save();renderL()}
-function updH(i,v){data[cur][i].h=v;save()}
-try{const sc=localStorage.getItem('sch_col');if(sc){const p=JSON.parse(sc);document.documentElement.style.setProperty('--accent',p.c);document.documentElement.style.setProperty('--accent-soft',p.s)}}catch(e){}
-load();renderD();renderL();
-</script>
+<body class="pb-24 select-none">
+
+  <div class="p-4 pt-3 flex items-center justify-between border-b border-white/10">
+    <div>
+      <span class="text-xs uppercase tracking-widest text-amber-400 font-semibold">Демо Mini App</span>
+      <h1 class="text-xl font-bold mt-0.5">BLACKWOOD Studio</h1>
+    </div>
+    <div id="user-badge" class="text-xs px-3 py-1.5 rounded-full bg-white/10 text-gray-300">
+      Гость
+    </div>
+  </div>
+
+  <div class="p-4">
+    <div class="rounded-2xl p-4 bg-gradient-to-r from-amber-500/20 via-orange-500/15 to-transparent border border-amber-500/30 flex items-center justify-between">
+      <div>
+        <p class="text-xs text-amber-300 font-medium">Первый визит</p>
+        <p class="text-base font-bold mt-0.5">Скидка 20% на комплекс</p>
+        <p class="text-xs text-gray-400 mt-1">Автоматически применится при записи</p>
+      </div>
+      <span class="text-3xl">✂️</span>
+    </div>
+  </div>
+
+  <div class="px-4 mt-1">
+    <h2 class="text-sm font-semibold text-gray-400 uppercase tracking-wider mb-3">1. Выберите услугу</h2>
+    <div id="services-list" class="space-y-2.5"></div>
+  </div>
+
+  <div class="px-4 mt-6">
+    <h2 class="text-sm font-semibold text-gray-400 uppercase tracking-wider mb-3">2. Выберите мастера</h2>
+    <div id="masters-list" class="flex gap-3 overflow-x-auto no-scrollbar pb-1"></div>
+  </div>
+
+  <div class="px-4 mt-6">
+    <h2 class="text-sm font-semibold text-gray-400 uppercase tracking-wider mb-3">3. Свободное время на завтра</h2>
+    <div id="times-list" class="grid grid-cols-4 gap-2"></div>
+  </div>
+
+  <div id="fallback-footer" class="fixed bottom-0 left-0 right-0 p-4 bg-[#0f0f11]/95 backdrop-blur border-t border-white/10 hidden">
+    <button onclick="submitBooking()" class="w-full py-3.5 rounded-xl bg-amber-500 text-black font-bold text-base active:scale-[0.98] transition">
+      Подтвердить запись
+    </button>
+  </div>
+
+  <div id="success-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-5 z-50">
+    <div class="card rounded-3xl p-6 max-w-sm w-full text-center">
+      <div class="w-14 h-14 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-3xl mx-auto mb-4">✓</div>
+      <h3 class="text-xl font-bold">Вы записаны!</h3>
+      <p id="booking-summary" class="text-sm text-gray-300 mt-2 leading-relaxed"></p>
+      <p class="text-xs text-gray-500 mt-3">В реальном проекте заявка сразу улетает в Telegram администратору и в CRM.</p>
+      <button onclick="closeModal()" class="mt-5 w-full py-3 rounded-xl bg-white/10 hover:bg-white/15 font-semibold text-sm">
+        Отлично
+      </button>
+    </div>
+  </div>
+
+  <script>
+    const tg = window.Telegram?.WebApp;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+      if (tg.initDataUnsafe?.user?.first_name) {
+        document.getElementById('user-badge').innerText = '👋 ' + tg.initDataUnsafe.user.first_name;
+      }
+    }
+
+    const services = [
+      { id: 1, title: 'Мужская стрижка', time: '45 мин', price: 1800 },
+      { id: 2, title: 'Стрижка + Борода', time: '75 мин', price: 2700 },
+      { id: 3, title: 'Моделирование бороды', time: '30 мин', price: 1200 }
+    ];
+
+    const masters = [
+      { id: 1, name: 'Алексей', role: 'Топ-барбер', rating: '5.0', emoji: '🧔🏻‍♂️' },
+      { id: 2, name: 'Дмитрий', role: 'Старший мастер', rating: '4.9', emoji: '👨🏻‍🦱' },
+      { id: 3, name: 'Максим', role: 'Барбер', rating: '4.8', emoji: '🧑🏼‍🎤' }
+    ];
+
+    const times = ['10:00', '11:30', '13:00', '14:30', '16:00', '17:30', '19:00', '20:30'];
+
+    let state = {
+      service: services[0],
+      master: masters[0],
+      time: '13:00'
+    };
+
+    function haptic() {
+      if (tg?.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
+    }
+
+    function render() {
+      document.getElementById('services-list').innerHTML = services.map(s => `
+        <div onclick="selectService(${s.id})" class="card rounded-2xl p-3.5 flex items-center justify-between cursor-pointer transition ${state.service.id === s.id ? 'selected-card' : ''}">
+          <div>
+            <div class="font-semibold text-base">${s.title}</div>
+            <div class="text-xs text-gray-400 mt-0.5">Длительность: ${s.time}</div>
+          </div>
+          <div class="text-right">
+            <div class="font-bold text-amber-400">${s.price} ₽</div>
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById('masters-list').innerHTML = masters.map(m => `
+        <div onclick="selectMaster(${m.id})" class="card rounded-2xl p-3 min-w-[125px] text-center cursor-pointer transition ${state.master.id === m.id ? 'selected-card' : ''}">
+          <div class="text-3xl mb-1.5">${m.emoji}</div>
+          <div class="font-semibold text-sm">${m.name}</div>
+          <div class="text-[11px] text-gray-400">${m.role}</div>
+          <div class="text-xs text-amber-400 font-medium mt-1">★ ${m.rating}</div>
+        </div>
+      `).join('');
+
+      document.getElementById('times-list').innerHTML = times.map(t => `
+        <button onclick="selectTime('${t}')" class="card py-2.5 rounded-xl text-sm font-medium transition ${state.time === t ? 'selected-card text-amber-300 font-bold' : 'text-gray-300'}">
+          ${t}
+        </button>
+      `).join('');
+
+      updateMainButton();
+    }
+
+    function selectService(id) {
+      haptic();
+      state.service = services.find(s => s.id === id);
+      render();
+    }
+
+    function selectMaster(id) {
+      haptic();
+      state.master = masters.find(m => m.id === id);
+      render();
+    }
+
+    function selectTime(t) {
+      haptic();
+      state.time = t;
+      render();
+    }
+
+    function updateMainButton() {
+      const btnText = `Записаться • ${state.service.price} ₽`;
+      if (tg && tg.initData) {
+        tg.MainButton.setText(btnText);
+        tg.MainButton.color = '#f59e0b';
+        tg.MainButton.textColor = '#000000';
+        tg.MainButton.show();
+        tg.MainButton.onClick(submitBooking);
+      } else {
+        const fallback = document.getElementById('fallback-footer');
+        fallback.classList.remove('hidden');
+        fallback.querySelector('button').innerText = btnText;
+      }
+    }
+
+    function submitBooking() {
+      if (tg?.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+      document.getElementById('booking-summary').innerHTML = `
+        Услуга: <b>${state.service.title}</b><br>
+        Мастер: <b>${state.master.name}</b><br>
+        Время: <b>Завтра в ${state.time}</b><br>
+        К оплате: <b>${state.service.price} ₽</b>
+      `;
+      const modal = document.getElementById('success-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeModal() {
+      const modal = document.getElementById('success-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    render();
+  </script>
 </body>
 </html>
